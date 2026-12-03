@@ -1,0 +1,91 @@
+<div class="header">
+  <h1>Employees</h1>
+  @if (auth.canEdit()) {
+    <a mat-flat-button color="primary" routerLink="/employees/new"><mat-icon>person_add</mat-icon> Add employee</a>
+  }
+</div>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search name, email or job title</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Department</mat-label>
+    <mat-select [formControl]="departmentControl">
+      <mat-option [value]="null">All departments</mat-option>
+      @for (d of departments(); track d.id) {
+        <mat-option [value]="d.id">{{ d.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-button (click)="clearFilters()">Clear</button>
+</div>
+
+<div class="table-wrap mat-elevation-z1">
+  @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+  <table mat-table [dataSource]="result().items" matSort matSortActive="name" matSortDirection="asc" (matSortChange)="onSort($event)">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let e">
+        <div class="name">{{ e.fullName }}</div>
+        @if (e.managerName) { <div class="sub">Reports to {{ e.managerName }}</div> }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+      <td mat-cell *matCellDef="let e">{{ e.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="jobTitle">
+      <th mat-header-cell *matHeaderCellDef>Job title</th>
+      <td mat-cell *matCellDef="let e">{{ e.jobTitle }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="department">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
+      <td mat-cell *matCellDef="let e">{{ e.departmentName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="salary">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Salary</th>
+      <td mat-cell *matCellDef="let e" class="num">{{ e.salary | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="hireDate">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="hiredate">Hired</th>
+      <td mat-cell *matCellDef="let e">{{ e.hireDate | date: 'mediumDate' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let e" class="actions">
+        @if (auth.canEdit()) {
+          <a mat-icon-button [routerLink]="['/employees', e.id, 'edit']" aria-label="Edit" title="Edit"><mat-icon>edit</mat-icon></a>
+        }
+        @if (auth.isAdmin()) {
+          <button mat-icon-button (click)="remove(e)" aria-label="Delete" title="Delete"><mat-icon>delete</mat-icon></button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell empty" [attr.colspan]="columns.length">No employees match your filters.</td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="result().totalCount"
+    [pageIndex]="query().page - 1"
+    [pageSize]="query().pageSize"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPage($event)"
+    showFirstLastButtons />
+</div>

@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+client/dist/
+client/.angular/
+coverage/
+
+# IDE / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+appsettings.*.local.json

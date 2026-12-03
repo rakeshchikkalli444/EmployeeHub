@@ -1,0 +1,17 @@
+# Render "Blueprint": Render reads this file from the Git repo and creates the API service.
+# Every push to main redeploys automatically (Git-based deployment).
+services:
+  - type: web
+    name: employeehub-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Key
+        generateValue: true          # Render creates a random secret; it never lives in Git
+      - key: Cors__AllowedOrigins__0
+        sync: false                  # set in the Render dashboard: https://<github-user>.github.io

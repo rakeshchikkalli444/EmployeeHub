@@ -1,0 +1,49 @@
+# Equivalent Azure DevOps pipeline (the project deploys with GitHub Actions + Render;
+# this file shows the same flow in Azure DevOps YAML: stages → jobs → steps).
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Api
+        steps:
+          - task: UseDotNet@2
+            inputs: { packageType: sdk, version: 9.0.x }
+          - script: dotnet restore
+          - script: dotnet build -c $(buildConfiguration) --no-restore
+          - script: dotnet test -c $(buildConfiguration) --no-build --logger trx
+          - task: PublishTestResults@2
+            condition: always()
+            inputs: { testResultsFormat: VSTest, testResultsFiles: '**/*.trx' }
+          - script: dotnet publish src/EmployeeHub.Api -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)/api
+          - publish: $(Build.ArtifactStagingDirectory)/api
+            artifact: api
+
+      - job: Client
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: '20.x' }
+          - script: npm ci && npm run test:ci && npm run build
+            workingDirectory: client
+          - publish: client/dist/employeehub-ui/browser
+            artifact: client
+
+  - stage: DeployDev
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Deploy
+        environment: dev            # add approvals on the environment for QA/Prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "Deploy the api artifact to App Service and the client artifact to Static Web Apps here."

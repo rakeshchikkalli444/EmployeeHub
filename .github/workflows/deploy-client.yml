@@ -1,0 +1,52 @@
+name: Deploy Angular to GitHub Pages
+
+# Runs on every push to main that changes the client (or manually from the Actions tab).
+on:
+  push:
+    branches: [main]
+    paths: ['client/**', '.github/workflows/deploy-client.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      # The API URL is a repository variable (Settings → Secrets and variables → Actions → Variables → API_URL).
+      - name: Inject API URL
+        run: sed -i "s|__API_URL__|${{ vars.API_URL }}|g" src/environments/environment.ts
+      - name: Build
+        run: npx ng build --configuration production --base-href "/${{ github.event.repository.name }}/"
+      # GitHub Pages has no server-side routing: serve index.html for unknown paths so deep links work.
+      - run: cp dist/employeehub-ui/browser/index.html dist/employeehub-ui/browser/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: client/dist/employeehub-ui/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

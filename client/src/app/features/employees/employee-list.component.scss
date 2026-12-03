@@ -1,0 +1,10 @@
+.header { display: flex; align-items: center; justify-content: space-between; }
+.filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.search { flex: 1; min-width: 260px; }
+.table-wrap { background: #fff; border-radius: 8px; overflow: auto; }
+table { width: 100%; }
+.name { font-weight: 500; }
+.sub { font-size: 12px; color: #5f6368; }
+.num { text-align: right; }
+.actions { white-space: nowrap; text-align: right; }
+.empty { padding: 24px; text-align: center; color: #5f6368; }
