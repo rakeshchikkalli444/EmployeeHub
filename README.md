@@ -5,7 +5,7 @@
 
 A production-style employee management system built with **Angular 19** and **ASP.NET Core 9 Web API** using **Clean Architecture**, **EF Core**, **JWT role-based security**, automated tests and **Git-based CI/CD**.
 
-> **Live demo:** `https://<your-github-user>.github.io/EmployeeHub/`  ·  **API docs (Swagger):** `https://<your-api>.onrender.com/swagger`
+> **Live demo:** https://rakeshchikkalli444.github.io/EmployeeHub/  ·  **API docs (Swagger):** https://employeehub-api-cdyh.onrender.com/swagger
 >
 > Demo logins: `admin / Admin@123` (full access) · `hr / Hr@12345` (create/edit) · `viewer / Viewer@123` (read-only)
 >
